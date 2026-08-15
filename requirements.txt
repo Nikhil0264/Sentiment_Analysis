@@ -1,0 +1,5 @@
+fastapi==0.141.1
+uvicorn[standard]==0.52.3
+tensorflow==2.21.0
+keras==3.14.1
+pydantic==2.13.4

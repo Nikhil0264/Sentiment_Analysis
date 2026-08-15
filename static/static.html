@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090b1d">
+  <title>Emotive — AI Emotion Reader</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+    :root { --ink: #f7f7ff; --muted: #aaaac2; --line: rgba(255,255,255,.12); --violet: #9a80ff; --pink: #ff6bac; --aqua: #50e7dc; }
+    * { box-sizing: border-box; }
+    body { min-height:100vh; margin:0; color:var(--ink); background:#090b1d; font-family:Manrope,system-ui,sans-serif; overflow-x:hidden; }
+    body::before, body::after { content:""; position:fixed; z-index:-2; width:42rem; height:42rem; border-radius:50%; filter:blur(1px); opacity:.58; }
+    body::before { top:-22rem; left:-15rem; background:radial-gradient(circle, #683cc8 0, rgba(104,60,200,0) 67%); animation:drift 16s ease-in-out infinite alternate; }
+    body::after { right:-17rem; bottom:-24rem; background:radial-gradient(circle, #007d93 0, rgba(0,125,147,0) 67%); animation:drift 20s ease-in-out infinite alternate-reverse; }
+    .noise { position:fixed; inset:0; z-index:-1; opacity:.055; pointer-events:none; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E"); }
+    .page { width:min(1120px, calc(100% - 40px)); margin:auto; padding:28px 0 54px; }
+    nav { display:flex; align-items:center; justify-content:space-between; animation:appear .7s both; }
+    .brand { display:flex; align-items:center; gap:10px; font-size:1.15rem; font-weight:800; letter-spacing:-.05em; }
+    .brand-mark { width:31px; height:31px; border-radius:10px; display:grid; place-items:center; background:linear-gradient(135deg,var(--pink),var(--violet)); box-shadow:0 8px 25px #8f60ff55; }
+    .status { display:flex; align-items:center; gap:8px; color:var(--muted); font:500 .7rem 'DM Mono',monospace; letter-spacing:.06em; text-transform:uppercase; }
+    .status i { width:8px; height:8px; border-radius:50%; background:var(--aqua); box-shadow:0 0 0 0 #50e7dc99; animation:pulse 2s infinite; }
+    .hero { display:grid; grid-template-columns:1.1fr .9fr; align-items:center; gap:30px; padding:76px 0 54px; }
+    .eyebrow { color:var(--aqua); font:500 .74rem 'DM Mono',monospace; letter-spacing:.14em; text-transform:uppercase; }
+    h1 { max-width:660px; margin:14px 0 18px; font-size:clamp(3rem,6.2vw,5.6rem); line-height:.98; letter-spacing:-.075em; }
+    h1 em { font-style:normal; background:linear-gradient(100deg,#ff8bc0,#a993ff 45%,#67e7df); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .intro { max-width:530px; margin:0; color:var(--muted); font-size:1.04rem; line-height:1.75; }
+    .orb-stage { position:relative; height:310px; display:grid; place-items:center; }
+    .orb { width:206px; aspect-ratio:1; border-radius:50%; position:relative; background:radial-gradient(circle at 35% 28%,#fff 0 3%,#ffc3dd 7%,#f166a3 23%,#7650e5 51%,#19185b 74%); box-shadow:inset -22px -23px 45px #09042e99, inset 8px 8px 22px #fff8, 0 0 90px #8a5aff77; animation:float 5s ease-in-out infinite; }
+    .orb::after { content:""; position:absolute; inset:18px; border:1px solid #ffffff55; border-radius:inherit; }
+    .orbit { position:absolute; width:340px; height:145px; border:1px solid #a995ff55; border-radius:50%; transform:rotate(-18deg); animation:spin 14s linear infinite; }
+    .satellite { position:absolute; width:17px; height:17px; top:3px; left:58px; border-radius:50%; background:var(--aqua); box-shadow:0 0 22px var(--aqua); }
+    .card { position:relative; overflow:hidden; background:linear-gradient(128deg,rgba(255,255,255,.12),rgba(255,255,255,.045)); border:1px solid var(--line); border-radius:28px; padding:clamp(22px,4vw,40px); box-shadow:0 30px 80px #0000003b; backdrop-filter:blur(16px); animation:rise .8s .15s both; }
+    .card::before { content:""; position:absolute; width:340px; height:100px; left:-100px; top:-80px; transform:rotate(-20deg); background:linear-gradient(90deg,transparent,#ffffff19,transparent); }
+    .input-label { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:13px; color:#deddf0; font-size:.86rem; font-weight:700; }
+    .counter { color:var(--muted); font:400 .73rem 'DM Mono',monospace; }
+    textarea { width:100%; min-height:150px; resize:vertical; border:1px solid #ffffff15; outline:0; border-radius:17px; padding:18px; color:var(--ink); background:#07081a88; font:500 1rem/1.6 Manrope,sans-serif; transition:border-color .2s,box-shadow .2s,background .2s; }
+    textarea::placeholder { color:#85859e; } textarea:focus { border-color:#a686ffb5; background:#090a20cc; box-shadow:0 0 0 4px #a686ff1a; }
+    .actions { display:flex; align-items:center; justify-content:space-between; gap:15px; margin-top:18px; }
+    .hint { color:var(--muted); font-size:.76rem; } .hint kbd { padding:2px 5px; border:1px solid var(--line); border-radius:4px; font-family:'DM Mono',monospace; color:#d0cce7; }
+    button { border:0; cursor:pointer; font:800 .87rem Manrope,sans-serif; }
+    .analyze { position:relative; min-width:158px; overflow:hidden; border-radius:13px; padding:14px 19px; color:#130d26; background:linear-gradient(105deg,#60e6dd,#b59aff 55%,#ff80b8); box-shadow:0 10px 25px #9a80ff42; transition:transform .2s,box-shadow .2s; }
+    .analyze:hover { transform:translateY(-2px); box-shadow:0 15px 35px #9a80ff65; } .analyze:active { transform:translateY(0); }
+    .analyze::after { content:""; position:absolute; inset:0; transform:translateX(-120%) skewX(-20deg); background:#ffffff88; transition:transform .5s; } .analyze:hover::after { transform:translateX(150%) skewX(-20deg); }
+    .analyze span { position:relative; z-index:1; } .analyze:disabled { cursor:wait; opacity:.7; }
+    .result { display:none; grid-template-columns:auto 1fr; gap:20px; align-items:center; margin-top:26px; padding:20px; border:1px solid #ffffff12; border-radius:20px; background:#05061660; animation:resultIn .45s both; }
+    .result.visible { display:grid; } .face { width:65px; height:65px; display:grid; place-items:center; border-radius:20px; font-size:2.25rem; background:linear-gradient(145deg,#ffffff1f,#ffffff08); }
+    .result-meta p { margin:0; } .result-label { color:var(--muted); font:500 .68rem 'DM Mono',monospace; letter-spacing:.1em; text-transform:uppercase; } .emotion { margin-top:3px!important; font-size:1.6rem; font-weight:800; letter-spacing:-.05em; text-transform:capitalize; }
+    .confidence { display:flex; align-items:center; gap:9px; margin-top:6px!important; color:#c9c6d8; font-size:.78rem; } .confidence b { color:var(--aqua); }
+    .bars { grid-column:1/-1; display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin-top:2px; }
+    .bar { min-width:0; } .bar-top { display:flex; justify-content:space-between; color:#aeadbd; font:400 .58rem 'DM Mono',monospace; text-transform:capitalize; } .track { height:5px; margin-top:5px; overflow:hidden; border-radius:5px; background:#ffffff14; } .fill { height:100%; width:0; border-radius:inherit; background:linear-gradient(90deg,var(--aqua),var(--violet)); transition:width 1s cubic-bezier(.2,.9,.25,1); }
+    .error { min-height:20px; margin:13px 0 0; color:#ff9abf; font-size:.8rem; }
+    .samples { display:flex; flex-wrap:wrap; gap:8px; margin-top:28px; } .samples button { padding:8px 12px; color:#c6c3dc; border:1px solid var(--line); border-radius:100px; background:#ffffff09; font-size:.72rem; transition:.2s; } .samples button:hover { color:white; border-color:#a686ff88; background:#9a80ff20; transform:translateY(-2px); }
+    footer { display:flex; justify-content:space-between; gap:20px; padding-top:36px; color:#78778f; font:400 .68rem 'DM Mono',monospace; }
+    @keyframes float { 50% { transform:translateY(-16px) rotate(5deg); } } @keyframes spin { to { transform:rotate(342deg); } } @keyframes drift { to { transform:translate(120px,60px); } } @keyframes pulse { 70% { box-shadow:0 0 0 8px transparent; } } @keyframes appear { from { opacity:0; transform:translateY(-8px); } } @keyframes rise { from { opacity:0; transform:translateY(22px); } } @keyframes resultIn { from { opacity:0; transform:scale(.96); } } 
+    @media (max-width:750px) { .page { width:min(100% - 28px,1120px); } .hero { grid-template-columns:1fr; padding:54px 0 25px; } .orb-stage { height:180px; order:-1; } .orb { width:130px; } .orbit { width:220px; height:94px; } .satellite { left:36px; } .bars { grid-template-columns:repeat(3,1fr); } .actions { align-items:flex-end; } .hint { max-width:130px; } h1 { font-size:clamp(3.1rem,15vw,4.4rem); } } 
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; } }
+  </style>
+</head>
+<body>
+  <div class="noise"></div>
+  <main class="page">
+    <nav><div class="brand"><span class="brand-mark">✦</span> emotive</div><div class="status"><i></i> AI ready</div></nav>
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Language, understood</div>
+        <h1>Find the feeling <em>behind</em> the words.</h1>
+        <p class="intro">A tiny window into your text’s emotional signal, powered by a BiGRU language model.</p>
+      </div>
+      <div class="orb-stage" aria-hidden="true"><div class="orbit"><span class="satellite"></span></div><div class="orb"></div></div>
+    </section>
+    <section class="card" aria-label="Emotion analyzer">
+      <form id="emotion-form">
+        <div class="input-label"><label for="text">What’s on your mind?</label><span class="counter" id="counter">0 / 2000</span></div>
+        <textarea id="text" maxlength="2000" required placeholder="Try: I finally got the news I was hoping for…" autofocus></textarea>
+        <div class="actions"><span class="hint">Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to analyze</span><button class="analyze" id="submit" type="submit"><span>Analyze emotion →</span></button></div>
+      </form>
+      <p class="error" id="error" role="alert"></p>
+      <div class="result" id="result" aria-live="polite">
+        <div class="face" id="face">✨</div><div class="result-meta"><p class="result-label">Dominant emotion</p><p class="emotion" id="emotion">—</p><p class="confidence">Model confidence <b id="confidence">—</b></p></div>
+        <div class="bars" id="bars"></div>
+      </div>
+      <div class="samples"><button type="button" data-text="I cannot stop smiling today!">Joyful</button><button type="button" data-text="I miss the way things used to be.">Reflective</button><button type="button" data-text="I am nervous about what happens next.">Anxious</button><button type="button" data-text="That was completely unexpected!">Surprised</button></div>
+    </section>
+    <footer><span>EMOTIVE / 01</span><span>Built with a little emotional intelligence</span></footer>
+  </main>
+  <script>
+    const form = document.querySelector('#emotion-form'), text = document.querySelector('#text'), counter = document.querySelector('#counter');
+    const submit = document.querySelector('#submit'), result = document.querySelector('#result'), error = document.querySelector('#error');
+    const emoji = { sadness:'😢', joy:'😄', love:'❤️', anger:'😠', fear:'😨', surprise:'😲' };
+    const updateCounter = () => counter.textContent = `${text.value.length} / 2000`;
+    text.addEventListener('input', updateCounter);
+    document.querySelectorAll('[data-text]').forEach(button => button.addEventListener('click', () => { text.value = button.dataset.text; updateCounter(); text.focus(); }));
+    document.addEventListener('keydown', event => { if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') form.requestSubmit(); });
+    form.addEventListener('submit', async event => {
+      event.preventDefault(); error.textContent = ''; result.classList.remove('visible');
+      const value = text.value.trim(); if (!value) { error.textContent = 'Write a sentence first — I’ll take it from there.'; text.focus(); return; }
+      submit.disabled = true; submit.querySelector('span').textContent = 'Reading signal…';
+      try {
+        const response = await fetch('/predict', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ text:value }) });
+        const data = await response.json(); if (!response.ok) throw new Error(data.detail || 'The model could not analyze this text.');
+        document.querySelector('#face').textContent = emoji[data.predicted_emotion] || '✨';
+        document.querySelector('#emotion').textContent = data.predicted_emotion;
+        document.querySelector('#confidence').textContent = `${(data.confidence * 100).toFixed(1)}%`;
+        const bars = document.querySelector('#bars'); bars.innerHTML = '';
+        Object.entries(data.all_probabilities).forEach(([name, probability]) => {
+          bars.insertAdjacentHTML('beforeend', `<div class="bar"><div class="bar-top"><span>${name}</span><span>${(probability * 100).toFixed(0)}%</span></div><div class="track"><div class="fill" data-width="${Math.max(probability * 100, 1)}"></div></div></div>`);
+        });
+        result.classList.add('visible'); requestAnimationFrame(() => document.querySelectorAll('.fill').forEach(bar => bar.style.width = `${bar.dataset.width}%`));
+      } catch (err) { error.textContent = err.message || 'Something went wrong. Please try again.'; }
+      finally { submit.disabled = false; submit.querySelector('span').textContent = 'Analyze emotion →'; }
+    });
+  </script>
+</body>
+</html>
